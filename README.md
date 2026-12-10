@@ -99,6 +99,7 @@ These are a collection of DIY Electronics samples.
 ### Raspberry Pi 5
 
 - [Vision AI Camera](sbc/Raspberry_Pi_5/Vision_AI_Camera/README.md)
+- [Holographic OLED Cube](sbc/Raspberry_Pi_5/Holographic_OLED_Cube/README.md) (planning)
 
 ### Cloud Functions
 
