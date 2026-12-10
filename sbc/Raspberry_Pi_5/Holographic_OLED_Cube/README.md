@@ -4,7 +4,7 @@
 
 ## Overview
 
-A small display whose image appears to float inside a 25 mm clear beam-splitter cube. A 1.27-inch RGB OLED sits directly below the cube, facing up, and the 45° half-mirror surface inside the cube reflects its image. Generative Art works played on a Raspberry Pi 5 are exhibited as light floating inside a transparent cube.
+A small display whose image appears to float inside a 25.4 mm clear beam-splitter cube. A 1.27-inch RGB OLED sits directly below the cube, facing up, and the 45° half-mirror surface inside the cube reflects its image. Generative Art works played on a Raspberry Pi 5 are exhibited as light floating inside a transparent cube.
 
 ## Features
 
@@ -24,10 +24,10 @@ A small display whose image appears to float inside a 25 mm clear beam-splitter 
 
 ### Input / Output
 
-| Part                                                                                                                                                     | Quantity | Role / Notes                                                                                    |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------- |
-| [Waveshare 1.27inch RGB OLED Module](https://jp.robotshop.com/products/waveshare-127-rgb-oled-display-module-12896-resolution-262k-colors-spi-interface) | 1        | 128×96, 262K colors, SSD1351, SPI. Display area 25.708×19.28 mm. Includes a GH1.25 7-pin cable. |
-| [Beam-splitter cube (25 mm, non-polarizing, 50:50)](https://link.amazon/B081buR6B)                                                                       | 1        | Optical part that reflects the image so it appears to float.                                    |
+| Part                                                                                                                                                     | Quantity | Role / Notes                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
+| [Waveshare 1.27inch RGB OLED Module](https://jp.robotshop.com/products/waveshare-127-rgb-oled-display-module-12896-resolution-262k-colors-spi-interface) | 1        | 128×96, 262K colors, SSD1351, SPI. Display area 25.708×19.28 mm. Includes a GH1.25 7-pin cable.  |
+| [Beam-splitter cube (VORCOOL, 25.4 mm, 50:50)](https://link.amazon/B081buR6B)                                                                            | 1        | Optical part that reflects the image so it appears to float. The base is designed for this size. |
 
 ### Power
 
@@ -44,10 +44,11 @@ A small display whose image appears to float inside a 25 mm clear beam-splitter 
 
 ### Case / Installation
 
-| Part                                | Quantity | Role / Notes                                                                                                      |
-| ----------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
-| Base (3D printed, body and lid)     | 1 set    | Print the STL files in [cad/](cad/) in black matte PLA. Holds the OLED and the cube, and also blocks stray light. |
-| M2 self-tapping screws (about 5 mm) | 4        | Fix the OLED to the posts of the base.                                                                            |
+| Part                                                                                 | Quantity | Role / Notes                                                                                                      |
+| ------------------------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| Base (3D printed, body and lid)                                                      | 1 set    | Print the STL files in [cad/](cad/) in black matte PLA. Holds the OLED and the cube, and also blocks stray light. |
+| [M2×8 pan-head machine screws (e.g. TRUSCO B05-0208)](https://link.amazon/B0h28SZKg) | 4        | Fix the OLED to the posts of the base.                                                                            |
+| [M2 hex nuts (4 mm across flats, 1.6 mm thick)](https://link.amazon/B0giz8iEE)       | 4        | Sit in the hex pockets on the underside of the base and take the screws.                                          |
 
 ## Development
 
@@ -123,7 +124,7 @@ Place the beam-splitter cube on the OLED and arrange it so the image appears to 
 - **Background**: render a black background. Black OLED pixels are off, so black areas look transparent.
 - **Flip**: a single reflection flips the image vertically or horizontally, so correct the flip in rendering.
 - **Base**: 3D print the two parts, body and lid, in black matte PLA. Do not use glossy filament, which reflects light. The dimensions come from the Waveshare DXF drawing, and [cad/base.py](cad/base.py) generates the STL files.
-  - **Body** ([base_body.stl](cad/base_body.stl), 46.8×33.6×11.4 mm): fixes the OLED to four posts with M2 screws. It leaves 6 mm of space for the parts on the back of the PCB, and the cable exits through a notch in the rear wall.
+  - **Body** ([base_body.stl](cad/base_body.stl), 46.8×33.6×11.4 mm): fixes the OLED to four posts with M2×8 machine screws and nuts. The nuts sit in hex pockets on the underside, so they do not turn when tightened. It leaves 6 mm of space for the parts on the back of the PCB, and the cable exits through a notch in the rear wall.
   - **Lid** ([base_lid.stl](cad/base_lid.stl), 51.2×38.0×6.0 mm): fits over the body. A cube pocket (25.7 mm square, 3 mm deep) directly above the display area lets the cube rest on the OLED glass. The area around the pocket covers the panel edges and the PCB, replacing light-blocking material. The STL is exported upside down in print orientation, so no supports are needed.
   - **Orientation**: put the FPC side (lower edge) of the PCB toward the viewer, so the long side of the display area (128 px) is horizontal for the viewer.
   - **Display area position**: center the cube on the display area. The display area (25.708 mm wide) is about 0.3 mm wider than the cube (25.4 mm), so less than one pixel at the left and right edges is hidden by the lid.
@@ -132,16 +133,16 @@ Place the beam-splitter cube on the OLED and arrange it so the image appears to 
 
 **Open questions**
 
-| Item                 | How to decide                                                                                                                                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Flip direction       | View a test image (text and arrows) through the cube and decide whether to flip vertically or horizontally.                                                                                                                          |
-| Extra light blocking | Check through the cube whether reflections around the OLED remain with the base alone, and decide whether to add flocked paper.                                                                                                      |
-| Lid height           | The gap between the lid and the glass is designed as 0.1 mm. If the real thickness differs from the drawing (3.3 mm overall), change `GLASS_ABOVE_PCB` in `base.py` and export the STL files again. For a 25 mm cube, change `CUBE`. |
+| Item                 | How to decide                                                                                                                                                                                                                                  |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Flip direction       | View a test image (text and arrows) through the cube and decide whether to flip vertically or horizontally.                                                                                                                                    |
+| Extra light blocking | Check through the cube whether reflections around the OLED remain with the base alone, and decide whether to add flocked paper.                                                                                                                |
+| Lid height           | The gap between the lid and the glass is designed as 0.1 mm. If the real thickness differs from the drawing (3.3 mm overall), change `GLASS_ABOVE_PCB` in `base.py` and export the STL files again. For a cube of another size, change `CUBE`. |
 
 #### Hardware Development
 
 1. 3D print the body and lid STL files in [cad/](cad/).
-2. Fix the OLED, display surface up, to the body posts with M2 screws, and route the cable through the rear notch.
+2. Put M2 nuts into the hex pockets on the underside of the body, place the OLED display surface up on the posts, and tighten the M2×8 screws from above. Route the cable through the rear notch.
 3. Fit the lid, place the cube in the pocket, and turn the half-mirror surface toward the viewer.
 4. Check through the cube for reflections around the OLED.
 
@@ -180,13 +181,13 @@ Play work files exported in the chosen format, so the exhibition starts just by 
 
 **Open questions**
 
-| Item                       | How to decide                                                                                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| File format                | Compare PNG sequences (lossless, readable with Pillow) and MP4 (smaller files) by loading speed and microSD space.                                                  |
-| How to specify FPS         | After choosing the file format, decide whether to write it in a configuration file in each work folder or use the video metadata.                                   |
-| Power-loss protection      | Exhibitions are often ended by unplugging the power without shutting down. Try a read-only file system (OverlayFS) and a shutdown button, then decide.              |
-| Burn-in prevention         | OLED pixels burn in when the same area stays lit for a long time. Check how unevenly each work lights the panel and decide display time, rest time, and brightness. |
-| Continuous-run test length | Decide the running time for one expected exhibition day and run the device continuously for that long.                                                              |
+| Item                       | How to decide                                                                                                                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| File format                | Compare PNG sequences (lossless, readable with Pillow) and MP4 (smaller files) by loading speed and microSD space.                                                                              |
+| How to specify FPS         | After choosing the file format, decide whether to write it in a configuration file in each work folder or use the video metadata.                                                               |
+| Power-loss protection      | Exhibitions are often ended by unplugging the power without shutting down. Try a read-only file system (OverlayFS) and shutting down with the Pi 5 power button before unplugging, then decide. |
+| Burn-in prevention         | OLED pixels burn in when the same area stays lit for a long time. Check how unevenly each work lights the panel and decide display time, rest time, and brightness.                             |
+| Continuous-run test length | Decide the running time for one expected exhibition day and run the device continuously for that long.                                                                                          |
 
 #### Hardware Development
 

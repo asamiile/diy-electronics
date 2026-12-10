@@ -35,7 +35,9 @@ CLR = 0.3  # fit clearance
 WALL = 2.0
 FLOOR = 2.0
 UNDER_PCB = 6.0  # room for the connector and parts on the back of the PCB
-POST_D, POST_HOLE_D = 5.0, 1.8  # M2 self-tapping screws
+POST_D, POST_HOLE_D = 5.0, 2.3  # M2 x 8 pan-head machine screw passes through
+BOSS_D, BOSS_H = 7.5, 4.5  # wider post foot that holds the nut trap
+NUT_AF, NUT_DEPTH = 4.0 + 0.3, 3.6  # M2 hex nut (4 mm across flats, 1.6 mm thick)
 LID_T = 3.0  # pocket depth that holds the cube
 SKIRT = 3.0  # how far the lid skirt wraps over the body
 CABLE_SLOT_W = 16.0
@@ -72,7 +74,12 @@ def make_body():
     body -= box(IN_X0, IN_Y0, FLOOR, IN_W, IN_D, BODY_H)
     for hx, hy in HOLES:
         body += cyl(hx, hy, FLOOR - 0.01, POST_D, UNDER_PCB + 0.01)
-        body -= cyl(hx, hy, FLOOR - 1.0, POST_HOLE_D, UNDER_PCB + 2)
+        body += cyl(hx, hy, 0, BOSS_D, BOSS_H)
+        body -= cyl(hx, hy, -1.0, POST_HOLE_D, PCB_Z + 2)
+        # Hex nut trap opened from the underside; the nut seats at NUT_DEPTH
+        # so an 8 mm screw through the 1.6 mm PCB fully engages it.
+        hex_cs = CrossSection.circle(NUT_AF / 2 / np.cos(np.pi / 6), 6)
+        body -= Manifold.extrude(hex_cs, NUT_DEPTH + 1).translate([hx, hy, -1.0])
     # Cable exit in the rear wall, below the PCB
     body -= box(
         PCB_W / 2 - CABLE_SLOT_W / 2, IN_Y0 + IN_D - 0.5, FLOOR, CABLE_SLOT_W, WALL + 1, UNDER_PCB
