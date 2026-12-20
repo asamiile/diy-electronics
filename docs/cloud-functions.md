@@ -39,8 +39,11 @@ gcloud functions deploy FUNCTION_NAME \
   --entry-point ENTRY_POINT \
   --trigger-http \
   --memory 256MB \
-  --timeout 60s
+  --timeout 60s \
+  --max-instances 5
 ```
+
+Each function directory includes a `.gcloudignore` file so local `.venv/`, cache files, tests, and documentation are excluded from source uploads and container builds. `--max-instances 5` caps scaling to prevent unexpected billing spikes; adjust it if a workload needs higher concurrency.
 
 The existing external webhook examples use public HTTP endpoints; add `--allow-unauthenticated` for that configuration. If using authenticated invocation, configure the caller accordingly. Supply project-specific environment variables or secrets during deployment. Save the actual trigger URL instead of constructing one from a presumed URL format.
 

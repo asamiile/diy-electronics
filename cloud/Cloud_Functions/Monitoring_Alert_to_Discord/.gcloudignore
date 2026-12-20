@@ -1,0 +1,17 @@
+# Exclude local virtual environments and Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Exclude local test scripts, documentation, and editor/OS metadata
+test_local.py
+README.md
+README.ja.md
+.env
+.env.*
+.git
+.gitignore
+.gcloudignore
+.DS_Store

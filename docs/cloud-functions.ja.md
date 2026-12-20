@@ -39,8 +39,11 @@ gcloud functions deploy FUNCTION_NAME \
   --entry-point ENTRY_POINT \
   --trigger-http \
   --memory 256MB \
-  --timeout 60s
+  --timeout 60s \
+  --max-instances 5
 ```
+
+各関数ディレクトリには `.gcloudignore` を配置しており、ローカルの `.venv/`・キャッシュ・テストスクリプト・ドキュメントがソースアップロードやコンテナビルドに含まれないようにしています。`--max-instances 5` は意図しない課金スパイクを防ぐための上限設定です（必要に応じて調整してください）。
 
 既存の外部 webhook の例は公開 HTTP エンドポイントを使用するため、その構成では `--allow-unauthenticated` を追加します。認証付き呼び出しを使う場合は送信元も対応させてください。作品固有の環境変数またはシークレットを設定し、URL の形式を推測せず実際のトリガー URL を保存します。
 
