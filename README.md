@@ -33,7 +33,7 @@ These are a collection of DIY Electronics samples.
 
 ### M5Stamp Fly
 
-- [Indoor Distance-Hold Follow and Inspection Camera Micro Drone](mcu/esp32/M5Stamp_Fly/ToF_Follow_Drone/README.md) (planning)
+- [M5Stamp Fly Camera Extension](mcu/esp32/M5Stamp_Fly/Camera_Extension/README.md) (in progress)
 
 ### XIAO RP2040
 

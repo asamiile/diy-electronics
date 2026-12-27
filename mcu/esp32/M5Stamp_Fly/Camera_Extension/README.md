@@ -1,19 +1,35 @@
-# M5Stamp Fly Follow Mode and Camera Extension
+# M5Stamp Fly Camera Extension
 
 [English](README.md) | [Japanese](README.ja.md)
 
 ## Overview
 
-Adds a follow mode and a camera to an M5Stamp Fly v1.1 and Atom JoyStick setup.
+Adds a camera to an M5Stamp Fly v1.1 and Atom JoyStick setup, with a follow mode that keeps a fixed distance from the subject.
 
 ## Features
 
-- Follow mode: keep a fixed distance from what is in front (a person or a wall) with the front ToF sensor
-- Follow-mode toggle: switch with an Atom JoyStick button (added in phase 3)
+- Camera: watch the video from the onboard camera live in a browser on a phone or PC, and save stills to a microSD card
+- Follow mode: while hovering in `-Pos HOLD-`, keep a fixed distance from the subject in front with the front ToF sensor, so the subject stays the same size and in focus
 - Altitude and position hold: hold altitude with the pressure sensor and the bottom ToF sensor, and position with the optical-flow sensor
 - Manual priority: moving a stick returns manual control at once
-- Inspection camera: watch the video live in a browser on a phone or PC, and save stills to a microSD card
 - Simulator checks: check the follow behavior in the simulator before flying the real drone
+
+### Extended controls
+
+| Situation                                                   | Stock Stamp Fly             | This project                                                                                             |
+| ----------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Hovering in `-Pos HOLD-` with an object 0.3 to 1 m in front | Hovers in place             | Moves forward and back to keep 0.5 m from the object                                                     |
+| The object comes closer than 0.3 m                          | Hovers in place             | Backs away until it is beyond 0.3 m, at once even when not following                                     |
+| A stick is moved while following                            | Moves as the stick commands | Follow stops and the drone moves as the stick commands. Follow resumes 1 s after the sticks are released |
+
+### Usage
+
+1. Select `-Pos HOLD-`, arm, and take off
+2. Fly with the sticks to the front of the subject (0.3 to 1 m). Follow does not run while a stick is moved
+3. Release the sticks: follow starts 1 s later
+4. To adjust the position, move with the sticks. Follow resumes 1 s after they are released
+
+Do not change modes with the left button in flight. From `-Pos HOLD-`, a press selects `-Mnual ALT-`, where thrust can drop.
 
 ### Out of scope
 
@@ -21,6 +37,7 @@ Adds a follow mode and a camera to an M5Stamp Fly v1.1 and Atom JoyStick setup.
 - AI person detection or recognition (the drone does not tell a person from a wall)
 - Following sideways or by turning (follow works forward and back only)
 - A smartphone app (all control is from the Atom JoyStick)
+- Turning follow on and off with a controller button (the Atom JoyStick has no free button, and existing functions are not overwritten)
 - Flying by the video alone (FPV). Fly by line of sight, and use the video to check the inspection
 
 ### Development environment
@@ -31,7 +48,7 @@ Adds a follow mode and a camera to an M5Stamp Fly v1.1 and Atom JoyStick setup.
 
 ```mermaid
 flowchart LR
-    JOY["Atom JoyStick<br/>(AtomS3R)"] -- "ESP-NOW<br/>manual flight, follow-mode toggle, kill" --> FC["M5Stamp Fly v1.1<br/>ESP32-S3<br/>distance hold with front ToF"]
+    JOY["Atom JoyStick<br/>(AtomS3R)"] -- "ESP-NOW<br/>manual flight, kill" --> FC["M5Stamp Fly v1.1<br/>ESP32-S3<br/>distance hold with front ToF"]
     FC -- "Grove 5V<br/>power only" --> CAM["XIAO ESP32S3 Sense<br/>inspection camera"]
     CAM -- "Wi-Fi<br/>MJPEG video" --> VIEW["Phone or PC<br/>browser"]
     FC -- "Wi-Fi telemetry" --> PC["PC<br/>logs, tuning"]
@@ -40,7 +57,7 @@ flowchart LR
 | Layer             | Device              | Role                                                                                       |
 | ----------------- | ------------------- | ------------------------------------------------------------------------------------------ |
 | Flight control    | M5Stamp Fly v1.1    | Hold attitude, altitude, and position; hold distance with the front ToF (`tof_follow` app) |
-| Controller        | Atom JoyStick       | Physical sticks for manual flight, follow-mode toggle and display, emergency stop          |
+| Controller        | Atom JoyStick       | Physical sticks for manual flight, emergency stop                                          |
 | Inspection camera | XIAO ESP32S3 Sense  | Stream video over Wi-Fi and save stills to a microSD card; runs apart from the drone       |
 | Viewer            | Phone or PC browser | Watch the inspection video                                                                 |
 
@@ -52,19 +69,20 @@ flowchart LR
 
 Current settings of the `tof_follow` app:
 
-| Setting             | Value                                                                                              |
-| ------------------- | -------------------------------------------------------------------------------------------------- |
-| Target distance     | 1.0 m                                                                                              |
-| Minimum distance    | 0.5 m (closer than this, it does not move forward and backs away)                                  |
-| Speed limit         | 0.3 m/s                                                                                            |
-| Deadband            | ±0.05 m (prevents oscillation)                                                                     |
-| Gain                | 0.8/s (speed per meter of error)                                                                   |
-| Lost-target check   | Farther than 2.5 m, a measurement error, or no update for 0.2 s or more                            |
-| Sudden-change check | A change of 0.3 m or more in one reading (a person stepped aside and the ToF read the wall behind) |
-| Resuming follow     | Steady readings for 1 s                                                                            |
+| Setting             | Value                                                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Target distance     | 0.5 m                                                                                                                  |
+| Minimum distance    | 0.3 m (closer than this, it does not move forward and backs away; even when not following, it backs away after 0.12 s) |
+| Speed limit         | 0.3 m/s                                                                                                                |
+| Deadband            | ±0.05 m (prevents oscillation)                                                                                         |
+| Gain                | 0.8/s (speed per meter of error)                                                                                       |
+| Lost-target check   | Farther than 1.0 m, a measurement error, or no update for 0.2 s or more                                                |
+| Sudden-change check | A change of 0.3 m or more in one reading (a person stepped aside and the ToF read the wall behind)                     |
+| Resuming follow     | Sticks centred and steady readings for 1 s                                                                             |
 
 - The drone does not tell a person from a wall. On a lost target or a sudden change, it hovers in place
-- Priority: emergency stop > manual sticks > follow mode. Moving a stick stops follow, which does not resume until `-Pos HOLD-` is entered again
+- The distance settings fit the range the front ToF reads reliably on the real drone (up to about 1.05 m with `tof.front.hist_merge` set to 1)
+- Priority: emergency stop > manual sticks > follow mode
 - To inspect a wall, hold the distance from the wall in follow mode and move sideways with the sticks. There is no upward distance sensor, so the drone cannot hold a distance from the ceiling
 
 ## Bill of Materials
@@ -76,7 +94,7 @@ Current settings of the `tof_follow` app:
 | [XIAO ESP32S3 Sense](https://link.amazon/B0gBKLuE7)                                     | 1        | AI camera that streams video over Wi-Fi                                                                                                 |
 | microSD card                                                                            | 1        | Stores stills taken with the XIAO ESP32S3 Sense                                                                                         |
 | [Grove - Universal 4 Pin Buckled 5cm Cable (5 PCs Pack)](https://link.amazon/B00Grt336) | 1        | Supplies 5 V from the Stamp Fly's red Grove port to the XIAO. The XIAO has no Grove connector, so cut one end and solder it to the XIAO |
-| 3D-printed mount                                                                        | 1        | Holds the XIAO. See [the mount design in phase 5](#phase-5-camera-mount-and-inspection-flight)                                          |
+| 3D-printed mount                                                                        | 1        | Holds the XIAO. See [the mount design in phase 5](#phase-5-camera-mount-and-flight)                                                     |
 
 ### Spares
 
@@ -89,19 +107,18 @@ Current settings of the `tof_follow` app:
 
 ### Phases
 
-| Phase                                                                                | Goal                                                                                               | Done when                                                                        |
-| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| [1. Kit setup and test flight](#phase-1-kit-setup-and-test-flight)                   | Pair the Atom JoyStick and fly the stock Stamp Fly                                                 | Stable hover with altitude hold                                                  |
-| [2. Follow mode in the simulator](#phase-2-follow-mode-in-the-simulator)             | Build the follow app (`tof_follow`) and check its behavior against a virtual wall in the simulator | All four scenario tests PASS                                                     |
-| [3. Follow mode on the drone](#phase-3-follow-mode-on-the-drone)                     | Toggle follow mode with an Atom JoyStick button and hold distance on the drone                     | Holds a set distance from a hand or wall; a stick returns manual control at once |
-| [4. Inspection camera on the bench](#phase-4-inspection-camera-on-the-bench)         | View the XIAO ESP32S3 Sense video in a browser and check interference with the control link        | Video is viewable, and the Atom JoyStick stays responsive while streaming        |
-| [5. Camera mount and inspection flight](#phase-5-camera-mount-and-inspection-flight) | Fly with the camera mounted and watch the inspection video                                         | Stable hover with the camera; inspection works while watching the video          |
+| Phase                                                                              | Goal                                                                                               | Done when                                                                                        |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [1. Kit setup and test flight](#phase-1-kit-setup-and-test-flight)                 | Pair the Atom JoyStick and fly the stock Stamp Fly                                                 | Stable hover with altitude hold                                                                  |
+| [2. Test follow mode in the simulator](#phase-2-test-follow-mode-in-the-simulator) | Build the follow app (`tof_follow`) and check its behavior against a virtual wall in the simulator | All four scenario tests PASS                                                                     |
+| [3. Test follow mode on the drone](#phase-3-test-follow-mode-on-the-drone)         | Hold the distance to the object in front on the drone                                              | Holds 0.5 m from a board and follows it forward and back; a stick returns manual control at once |
+| [4. Camera on the bench](#phase-4-camera-on-the-bench)                             | View the XIAO ESP32S3 Sense video in a browser and check interference with the control link        | Video is viewable, and the Atom JoyStick stays responsive while streaming                        |
+| [5. Camera mount and flight](#phase-5-camera-mount-and-flight)                     | Fly with the camera mounted and watch the inspection video                                         | Stable hover with the camera; inspection works while watching the video                          |
 
 ### Safety
 
 - Fly in a clear room with a net or soft floor
 - Wear eye protection
-- Start with low follow gains and low speed limits
 - Keep the controller in your hand even during follow mode
 
 ### Phase 1: Kit setup and test flight
@@ -109,7 +126,7 @@ Current settings of the `tof_follow` app:
 1. Set up the kit as described in the document below, and run a test flight.
    - [StampFly & Atom JoyStick firmware flashing and usage tutorial](https://docs.m5stack.com/en/guide/stampfly/firmware)
 
-### Phase 2: Follow mode in the simulator
+### Phase 2: Test follow mode in the simulator
 
 1.  Install [StampFly Ecosystem](https://github.com/M5Fly-kanazawa/stampfly_ecosystem#installation).
 2.  Run the following in a Command Prompt to activate the development environment.
@@ -148,57 +165,84 @@ Current settings of the `tof_follow` app:
 8.  Test in the simulator
 
     ```
-    # Distance hold: close in on a wall 1.5 m away to 1.0 m, then follow it as it moves away
+    # Distance hold: close in on a wall 0.75 m away to 0.5 m, then follow it as it moves away
     sf app sils tof_follow firmware/apps/tof_follow/scenarios/tof_follow_hold.scn --duration 26000000
 
-    # Minimum distance: when the wall closes in fast, back away so it never gets nearer than 0.5 m
-    sf app sils tof_follow firmware/apps/tof_follow/scenarios/tof_follow_min_distance.scn --duration 34000000
+    # Minimum distance: when the wall closes in fast, back away so it never gets nearer than 0.3 m
+    sf app sils tof_follow firmware/apps/tof_follow/scenarios/tof_follow_min_distance.scn --duration 38000000
 
-    # Lost target: when the wall disappears or the distance jumps, hover in place
-    sf app sils tof_follow firmware/apps/tof_follow/scenarios/tof_follow_target_lost.scn --duration 49000000
+    # Lost target: when the wall disappears or the distance jumps, hover in place. A jump closer than 0.3 m backs away at once
+    sf app sils tof_follow firmware/apps/tof_follow/scenarios/tof_follow_target_lost.scn --duration 53000000
 
-    # Manual priority: moving a stick stops follow; entering POS_HOLD again resumes it
-    sf app sils tof_follow firmware/apps/tof_follow/scenarios/tof_follow_pilot_override.scn --duration 29000000
+    # Manual priority: moving a stick stops follow; it resumes 1 s after the sticks are centred
+    sf app sils tof_follow firmware/apps/tof_follow/scenarios/tof_follow_pilot_override.scn --duration 38000000
     ```
 
-### Phase 3: Follow mode on the drone
+### Phase 3: Test follow mode on the drone
 
-1.  In the controller firmware (`firmware/controller/`), find a free button for the follow-mode toggle and how to add the mode to the ESP-NOW data, then decide
-2.  Add the following to the controller firmware
-    - The follow-mode toggle button
-    - AtomS3R screen display (the current mode, MANUAL / FOLLOW, and the front ToF distance)
-3.  Add the following to the `tof_follow` app
-    - Run the follow logic according to the mode received from the controller
-    - If the link to the controller drops, leave follow mode and hover
-    - Start with low follow gains and speed limits
-4.  Connect the Atom JoyStick over USB and flash the controller firmware
+1. Connect the drone to the PC over USB and flash the follow app. The drone restarts on its own when flashing finishes.
 
-    ```
-    setup_env.bat
-    sf build controller
-    sf flash controller
-    ```
+   ```
+   cd stampfly_ecosystem
+   git checkout tof-follow
+   setup_env.bat
+   sf app build tof_follow
+   sf app flash tof_follow
+   ```
 
-5.  Connect the drone over USB and flash the app. After the restart, keep the drone still until gyro calibration finishes
+2. Open the serial monitor and check the front ToF reading
 
-    ```
-    sf app build tof_follow
-    sf app flash tof_follow
-    ```
+   ```
+   sf monitor
+   sensor tof
+   ```
 
-6.  Set the controller back to `Comm: ESP-NOW` from the menu. If it does not connect, pair again as in phase 2 step 4
-7.  Remove the propellers, press the button, and check that the AtomS3R screen switches between MANUAL and FOLLOW
-8.  Hold the drone by hand, point it at a wall, a person, and a hand, and use the distance on the screen to find how far the front ToF reads steadily. Revise the target distance from the result
-9.  Fit the propellers, hover in `-Pos HOLD-` in front of a wall, switch to follow mode, and test the following
-    - Distance hold: holds the set distance from the wall without oscillating
-    - Fore-aft follow: with a palm held in front of the drone and moved slowly forward and back, the drone moves forward and back, keeping the distance to the hand
-    - Minimum distance: with a hand moved slowly toward the drone, it stops at the minimum distance and comes no closer
-    - Lost target: with the hand moved aside, the drone hovers
-    - Manual priority: moving a stick during follow returns manual control at once
-    - Emergency stop: pressing the kill input stops the motors at once
-10. Raise the gains step by step, repeating steps 5 to 9
+   Output like the following appears. Change the distance between the drone and the object in front, and check that the value is read.
 
-### Phase 4: Inspection camera on the bench
+   ```
+   tof  : 0.012 m  status=0 valid=yes     ← bottom ToF (distance to the floor)
+   tof_f: 0.850 m  status=0               ← front ToF (distance to the object in front)
+   ```
+
+3. Connect the PC to the drone's access point to view logs
+   - Open the serial monitor and change the drone's setting
+
+   ```
+   sf monitor
+   wifi mode ap
+   param save
+   reboot
+   ```
+
+   - Connect the PC to the access point
+     1. Unplug the drone's USB and power it from the battery.
+     2. Click the Wi-Fi icon at the bottom right of the Windows taskbar to open the Wi-Fi list.
+     3. Select the network named StampFly-XXXX and click Connect.
+     4. When asked for a password, enter stampfly.
+   - Fly the drone and check the log
+     1. In the command prompt where setup_env.bat was run, run the following. Change the log name (`follow_test1`) each time so that logs are not overwritten
+
+        ```
+        sf log wifi -d 60 -o logs\follow_test1
+        ```
+
+     2. Once recording starts, take off in `-Pos HOLD-` in front of an object. Hover for 15 to 20 seconds, then land.
+     3. After 60 seconds, the log is saved to logs\follow_test1.sflog.zip
+
+4. Test the following with a fully charged battery.
+   - Operation
+     1. Hold a board (cardboard or similar) at the drone's height, and take off in `-Pos HOLD-` about 0.6 m from it.
+     2. Do not touch the sticks after takeoff
+     3. After moving a stick, release it and wait 1 s for follow to resume. Do not change modes with the left button in flight (passing through `-Mnual ALT-` can drop thrust)
+   - Test items
+     1. Distance hold: holds about 0.5 m from the board without rocking back and forth
+     2. Fore-aft follow: with the board moved slowly away (about 10 cm per second), the drone moves forward; moved closer, it backs away
+     3. Minimum distance: with the board brought to 0.3 m, the drone comes no closer and backs away
+     4. Lost target: with the board moved aside, the drone hovers in place
+     5. Manual priority: moving a stick during follow returns manual control at once
+5. In the log, check follow start, target loss, and minimum distance in the `TofFollow` lines. If follow does not start, check the reason (sticks, front ToF reading, count of steady readings) in the `waiting:` lines
+
+### Phase 4: Camera on the bench
 
 1.  Check that the camera board and the external antenna are firmly attached to the XIAO ESP32S3 Sense. Also check the model of the camera sensor on the board (an OV5640, OV3660, or OV2640, depending on the shipping date)
 2.  Insert the microSD card
@@ -227,7 +271,7 @@ Current settings of the `tof_follow` app:
     - Heat: streaming for about twice the flight time does not stop or reboot the XIAO
 11. Record the final frame rate, delay, range, and current draw
 
-### Phase 5: Camera mount and inspection flight
+### Phase 5: Camera mount and flight
 
 1.  Get a spare battery if needed, since flights become frequent from here
 2.  Measure the frame, the mounting points, and the module sizes with calipers. Photograph the drone from the top, side, and front
